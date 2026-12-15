@@ -1,55 +1,40 @@
-import React from 'react';
+﻿import { Link } from 'react-router-dom';
 import './Reviews.css';
 
-function Reviews() {
-  const reviewsData = [
-    {
-      id: 1,
-      image: '/Images/p1.jpeg',
-      review: 'The woven texture and finishing are beautiful. It feels like a piece made to last.',
-      name: 'Sufiya Ansari',
-      role: 'Verified purchase'
-    },
-    {
-      id: 2,
-      image: '/Images/p2.jpg',
-      review: 'The earrings are delicate, distinctive, and arrived beautifully packed. I love the details.',
-      name: 'Aditya',
-      role: 'Verified purchase'
-    },
-    {
-      id: 3,
-      image: '/Images/p3.jpg',
-      review: 'A warm, one-of-a-kind addition to my home. You can see the care in every little detail.',
-      name: 'Priya Sharma',
-      role: 'Verified purchase'
-    }
-  ];
+const reviews = [
+  { name: 'Sufiya Ansari', image: 'p1.jpeg', age: '2 weeks ago', quote: 'The craftsmanship, ease of ordering, and customer experience on Crafio are beautiful. Everything feels authentic, lovingly made, and built to last.' },
+  { name: 'Priya Sharma', image: 'p3.jpg', age: '3 weeks ago', quote: 'A warm, one-of-a-kind online shopping experience. You can see the care in every little detail of Crafio’s service, curation, and community.' },
+  { name: 'Aditya', image: 'p2.jpg', age: '1 month ago', quote: 'The website is so easy to navigate, ordering was completely seamless, and everything arrived beautifully packed. I love the care and attention to details.' },
+];
 
+export default function Reviews() {
   return (
-    <section className="client-reviews">
-      <div className="reviews-1">
-        <p className="section-kicker">Kind words from thoughtful homes</p>
-        <h3>What Our Customers Say</h3>
+    <section className="craft-reviews" aria-labelledby="reviews-heading">
+      <div className="cr-overview">
+        <div>
+          <p className="cr-kicker">Kind words from thoughtful homes</p>
+          <h2 id="reviews-heading">What Our<br />Customers Say</h2>
+          <span className="cr-badge"><i className="bx bx-leaf" aria-hidden="true" /> Crafio Reviews</span>
+        </div>
+        <div>
+          <div className="cr-score"><strong>4.9</strong><div><span className="cr-stars" aria-hidden="true">★★★★★</span><br />4.9 out of 5 · 100 Verified Reviews</div></div>
+          <div className="cr-bars">{[92, 6, 1, 1, 0].map((count, i) => (
+            <div className="cr-row" key={i}><span>{5 - i} {i === 4 ? 'Star' : 'Stars'}</span><span className="cr-track"><span style={{ width: count + '%' }} /></span><span><b>{count}%</b> ({count})</span></div>
+          ))}</div>
+          <Link className="cr-action" to="/shop" title="Choose a product to review"><i className="bx bxs-pencil" aria-hidden="true" /> Write a Review</Link>
+          <small>Verified buyer reviews · Certified handmade authenticity</small>
+        </div>
       </div>
-      <br /><br />
-      <div className="reviews-2">
-        {reviewsData.map((review) => (
-          <div key={review.id} className="reviews">
-            <div className="review-image-container">
-              <img src={review.image} alt={review.name} />
-            </div>
-            <div className="review-content">
-              <div className="review-rating" aria-label="5 out of 5 stars">★★★★★</div>
-              <p className="review-text">{review.review}</p>
-              <h2>{review.name}</h2>
-              <p className="review-role">{review.role}</p>
-            </div>
+      <div className="cr-list">{reviews.map(({ name, image, age, quote }) => (
+        <article key={name}>
+          <div className="cr-person">
+            <img src={'/Images/' + image} alt="" />
+            <div><h3>{name}</h3><span>✔ Verified purchase · {age}</span></div>
+            <span className="cr-stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>
           </div>
-        ))}
-      </div>
+          <p>{quote}</p>
+        </article>
+      ))}</div>
     </section>
   );
 }
-
-export default Reviews;

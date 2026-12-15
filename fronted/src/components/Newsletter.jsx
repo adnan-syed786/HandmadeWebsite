@@ -13,9 +13,9 @@ function Newsletter() {
   return (
     <section className="newsletter" aria-labelledby="newsletter-heading">
       <div>
-        <p className="section-kicker">A little note from ORICON</p>
+        <p className="section-kicker">A little note from CRAFIO</p>
         <h2 id="newsletter-heading">
-          Stay Connected With <span>ORICON</span>
+          Stay Connected With <span>CRAFIO</span>
         </h2>
         <p>
           Get updates about new collections, handmade stories and special

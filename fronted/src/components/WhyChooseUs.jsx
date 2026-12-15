@@ -11,7 +11,7 @@ const reasons = [
 function WhyChooseUs() {
   return (
     <section className="why-section" aria-labelledby="why-heading">
-      <div className="why-heading"><p className="section-kicker">The orion difference</p><h2 id="why-heading">Why Choose <span>ORION?</span></h2></div>
+      <div className="why-heading"><p className="section-kicker">The Crafio difference</p><h2 id="why-heading">Why Choose <span>CRAFIO?</span></h2></div>
       <div className="why-grid">
         {reasons.map(([icon, title, text]) => <article className="why-card" key={title}><i className={icon} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}
       </div>

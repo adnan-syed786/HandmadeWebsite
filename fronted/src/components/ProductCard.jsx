@@ -5,14 +5,6 @@ import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 import { imageUrl } from "../config/image";
 
-const fallbackImages = [
-  "/Images/images1.jpg",
-  "/Images/images2.jpg",
-  "/Images/images3.jpg",
-  "/Images/pot.jpg",
-  "/Images/cloth1.jpg",
-];
-
 function getImages(product, img) {
   const suppliedImages =
     product?.images || product?.imageUrls || product?.gallery;
@@ -23,14 +15,7 @@ function getImages(product, img) {
       : [];
   const images = [img, ...imageList].filter(Boolean).map(imageUrl);
   const uniqueImages = [...new Set(images)];
-  const seed = String(product?._id || product?.name || img || "product")
-    .split("")
-    .reduce((total, character) => total + character.charCodeAt(0), 0);
-  const rotatedFallbacks = fallbackImages.map(
-    (_, index) => fallbackImages[(index + seed) % fallbackImages.length],
-  );
-
-  return [...uniqueImages, ...rotatedFallbacks].slice(0, 5);
+  return uniqueImages.slice(0, 5);
 }
 
 function formatPrice(value) {
@@ -49,15 +34,15 @@ function formatPrice(value) {
     : `₹${text}`;
 }
 
-function ProductCard({ img, title, price, tag, product }) {
+function ProductCard({ img, title, price, tag, product, catalog = false, showBadge = !catalog, onPreview }) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const navigate = useNavigate();
   const images = getImages(product, img);
   const [activeImage, setActiveImage] = useState(images[0]);
   const saved = product?._id ? isWishlisted(product._id) : false;
-  const rating = Number(product?.averageRating || 0);
-  const reviewCount = product?.reviews?.length || 0;
+  const rating = Number(product?.averageRating || product?.rating || 0);
+  const reviewCount = product?.reviewCount ?? product?.reviewsCount ?? product?.reviews?.length ?? 0;
   const originalPrice = product?.originalPrice || product?.compareAtPrice;
   const discount =
     originalPrice && product?.price
@@ -88,19 +73,13 @@ function ProductCard({ img, title, price, tag, product }) {
 
   return (
     <article className="product-card">
-      <div className="product-gallery">
+      <div className="product-gallery" data-single={images.length < 2}>
         <img
           className="product-main-image"
           src={activeImage}
           alt={title}
-          onError={(event) => {
-            const nextImage = fallbackImages.find(
-              (fallback) => fallback !== event.currentTarget.src,
-            );
-            event.currentTarget.src = nextImage || fallbackImages[0];
-          }}
         />
-        {badge && <div className={`product-badge ${badgeClass}`}>{badge}</div>}
+        {showBadge && badge && <div className={`product-badge ${badgeClass}`}>{badge}</div>}
         <button
           type="button"
           className={`heart-icon ${saved ? "saved" : ""}`}
@@ -141,10 +120,10 @@ function ProductCard({ img, title, price, tag, product }) {
           <i className="bx bx-chevron-right"></i>
         </button>
         <span className="image-count">
-          {images.indexOf(activeImage) + 1}/{images.length}
+          {images.indexOf(activeImage) + 1} / {images.length}
         </span>
       </div>
-      <div className="product-thumbnails" aria-label="Product images">
+      <div hidden={images.length < 2} className="product-thumbnails" aria-label="Product images">
         {images.map((image, index) => (
           <button
             type="button"
@@ -154,6 +133,7 @@ function ProductCard({ img, title, price, tag, product }) {
               event.stopPropagation();
               setActiveImage(image);
             }}
+            aria-pressed={activeImage === image}
             aria-label={`View product image ${index + 1}`}
           >
             <img src={image} alt="" />
@@ -161,13 +141,19 @@ function ProductCard({ img, title, price, tag, product }) {
         ))}
       </div>
       <div className="product-details">
-        <h3>{title}</h3>
+        <p className="catalog-category">{catalog ? product?.category : [product?.material, product?.category].filter(Boolean).join(" • ")}</p>
+        <h3>{onPreview ? (
+          <button className="product-preview-title" type="button" onClick={onPreview} aria-label={`Quick preview of ${title}`}>
+            {title}
+          </button>
+        ) : title}</h3>
         <div
           className="product-rating"
           aria-label={rating ? `${rating} out of 5 stars` : "No reviews yet"}
         >
           {rating ? (
             <>
+              {catalog && <span>{rating.toFixed(1)}</span>}
               <span className="stars">
                 {[0, 1, 2, 3, 4].map((star) => (
                   <i
@@ -183,12 +169,12 @@ function ProductCard({ img, title, price, tag, product }) {
                 ))}
               </span>
               <span>
-                {rating.toFixed(1)}{" "}
-                {reviewCount ? `(${reviewCount} reviews)` : ""}
+                {!catalog && rating.toFixed(1)}{" "}
+                {reviewCount ? `(${reviewCount} ${reviewCount === 1 ? "review" : "reviews"})` : ""}
               </span>
             </>
           ) : (
-            <span>No reviews yet</span>
+            <span>No reviews yet{catalog && " • New"}</span>
           )}
         </div>
         <div className="product-price">

@@ -3,6 +3,7 @@ const { body, validationResult } = require("express-validator");
 const fetchuser = require("../Middleware/fetchuser");
 const isAdmin = require("../Middleware/isAdmin");
 const Product = require("../Models/Product");
+const Order = require("../Models/Order");
 const {
   uploadProductImages,
   storedImagePath,
@@ -22,6 +23,25 @@ router.get("/", async (req, res) => {
       filter.price = {};
       if (minPrice) filter.price.$gte = Number(minPrice);
       if (maxPrice) filter.price.$lte = Number(maxPrice);
+    }
+
+    if (sort === "best_selling") {
+      const [products, sales] = await Promise.all([
+        Product.find(filter).lean(),
+        Order.aggregate([
+          { $match: { status: { $ne: "Cancelled" } } },
+          { $unwind: "$products" },
+          { $group: { _id: "$products.product", units: { $sum: "$products.quantity" } } },
+        ]),
+      ]);
+      const units = new Map(sales.map((sale) => [String(sale._id), sale.units]));
+      products.sort((a, b) =>
+        (units.get(String(b._id)) || 0) - (units.get(String(a._id)) || 0)
+        || (b.averageRating || 0) - (a.averageRating || 0)
+        || String(a._id).localeCompare(String(b._id))
+      );
+      const count = parseInt(limit, 10);
+      return res.json(count > 0 ? products.slice(0, count) : products);
     }
 
     let query = Product.find(filter);
