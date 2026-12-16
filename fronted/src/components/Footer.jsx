@@ -19,7 +19,7 @@ function Footer() {
         <div className="footer-inner">
           <div className="first-info">
             <Link to="/" className="footer-logo">
-              <img src="/Images/Logo.2.png" alt="Orion Handmade Crafts" />
+              <img src="/Images/crafio-makers-weave-lockup.png" alt="Crafio Handmade Crafts" />
             </Link>
             <p className="footer-intro">Thoughtful, handmade pieces that bring warmth, culture, and character into your everyday spaces.</p>
             <div className="social-icon" aria-label="Social media links">
@@ -59,7 +59,7 @@ function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 ORION Handmade Crafts</span>
+          <span>© 2026 CRAFIO Handmade Crafts</span>
           <span>Made with care, one piece at a time.</span>
         </div>
       </footer>

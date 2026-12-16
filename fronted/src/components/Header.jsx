@@ -86,8 +86,8 @@ function Header() {
       {/* Logo */}
       <Link to="/" className="logo" onClick={closeMenu}>
         <img
-          src="/Images/Logo.2.png"
-          alt="Orion Handmade Crafts"
+          src="/Images/crafio-makers-weave-lockup.png"
+          alt="Crafio Handmade Crafts"
         />
       </Link>
 

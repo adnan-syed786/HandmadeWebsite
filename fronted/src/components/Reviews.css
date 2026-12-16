@@ -1,96 +1,39 @@
-.client-reviews{
-    background-color: #f8f5ee;
-    padding: 78px 10%;
+.craft-reviews {
+  display: grid;
+  grid-template-columns: minmax(0, .61fr) minmax(0, 1fr);
+  gap: 5vw;
+  padding: 5.2vw;
+  color: #171510;
+  background: #fbf8f1;
+  font: 400 clamp(.94rem, 1.12vw, 1.25rem)/1.4 Arial, sans-serif;
 }
-
-.reviews-1 h3{
-    color: #111;
-    font-family: Georgia, serif;
-    font-size: clamp(32px, 4vw, 46px);
-    text-transform: capitalize;
-    text-align: center;
-    font-weight: 700;
-    margin-bottom: 30px;
-}
-
-.reviews-2{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.reviews{
-    background: #fff;
-    border-radius: 8px;
-    padding: 28px;
-    text-align: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.reviews:hover{
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.review-image-container{
-    width: 120px;
-    height: 120px;
-    margin-bottom: 20px;
-}
-
-.reviews img{
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 4px solid #ee1c47;
-    margin: 0;
-}
-
-.review-content{
-    width: 100%;
-}
-
-.review-text{
-    color: #707070;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.6;
-    margin-bottom: 20px;
-    font-style: italic;
-}
-
-.review-rating { margin-bottom: 14px; color: #d95d45; letter-spacing: 3px; }
-
-.reviews h2{
-    font-size: 20px;
-    color: #111;
-    font-weight: 600;
-    text-transform: capitalize;
-    margin-bottom: 5px;
-}
-
-.review-role{
-    color: #d95d45;
-    font-size: 14px;
-    font-weight: 500;
-    margin: 0;
-}
-
-@media (max-width: 768px) {
-    .client-reviews { padding: 58px 6%; }
-    .reviews-2{
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-    
-    .reviews{
-        padding: 25px;
-    }
+.cr-overview { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
+.cr-kicker, .cr-badge { text-transform: uppercase; font-weight: 700; }
+.cr-kicker { color: #a55337; margin: 0 0 1rem; letter-spacing: .035em; }
+.cr-overview h2 { font: bold clamp(2.8rem, 4vw, 5rem)/1 Georgia, serif; margin: 0 0 1.3rem; color: inherit; }
+.cr-badge { display: inline-block; border: 1px solid #cfc3af; padding: .35em .8em; border-radius: 6px; color: #776650; }
+.cr-score { display: flex; align-items: center; gap: 1rem; }
+.cr-score strong { font: bold clamp(3rem, 4.8vw, 6rem)/1 Georgia, serif; }
+.cr-stars { color: #b9502b; font-size: 1.5em; line-height: 1; }
+.cr-bars { max-width: 29em; margin: 1rem 0 1.6rem; }
+.cr-row { display: grid; grid-template-columns: 3.5em 1fr 5em; align-items: center; margin: .45em 0; gap: .5em; }
+.cr-row > :last-child { text-align: right; }
+.cr-track, .cr-track span { display: block; height: .72em; border-radius: 1em; background: #e3e1db; }
+.cr-track span, .cr-action { background: #b9522d; }
+.cr-action { display: inline-block; color: white; font-weight: bold; padding: .55em 1em; border-radius: 6px; text-decoration: none; }
+.cr-overview small { display: block; margin-top: .75rem; }
+.cr-list { display: grid; gap: 1.35vw; }
+.cr-list article { background: #fff; padding: 1.8vw 2vw; border: 1px solid #cfc6b7; border-radius: 13px; box-shadow: 0 6px 14px #40321d12; }
+.cr-person { display: flex; gap: 1.3vw; align-items: center; }
+.cr-person img { width: clamp(46px, 4.6vw, 85px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 2px solid #ac935d; }
+.cr-person h3 { font: bold 1.5em/1.2 Arial, sans-serif; margin: 0; }
+.cr-person .cr-stars { margin-left: auto; }
+.cr-list article p { border-top: 1px solid #e2ded3; padding-top: 1.2vw; margin: 1.2vw 0 0; font-size: 1.12em; }
+@media (max-width: 760px) {
+  .craft-reviews { grid-template-columns: 1fr; padding: 2.5rem 5%; gap: 2rem; }
+  .cr-overview { gap: 2rem; }
+  .cr-list { gap: 1rem; }
+  .cr-list article { padding: 1rem; }
+  .cr-person { gap: .65rem; flex-wrap: wrap; }
+  .cr-list article p { margin-top: 1rem; padding-top: 1rem; }
 }

@@ -21,10 +21,10 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/payments', require('./routes/payments'));
 
 app.get('/', (req, res) => {
-  res.send('Orion Handmade Crafts API is running');
+  res.send('Crafio Handmade Crafts API is running');
 });
 
 app.listen(port, () => {
-  console.log(`Orion backend listening on http://localhost:${port}`);
+  console.log(`Crafio backend listening on http://localhost:${port}`);
 });
 

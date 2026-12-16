@@ -21,7 +21,7 @@ function Services() {
             </div>
             <div className="service-content">
               <p className="service-item-title">Easy Returns</p>
-              <p className="service-item-text">30-day return policy</p>
+              <p className="service-item-text">7-day returns and exchanges</p>
             </div>
           </li>
           <li className="service-item">

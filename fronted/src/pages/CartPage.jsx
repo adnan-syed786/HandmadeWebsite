@@ -29,9 +29,9 @@ function formatPrice(value) {
 export default function CartPage() {
   const { items, updateQuantity, removeFromCart, subtotal, count } = useCart();
 
-  function changeQuantity(productId, value) {
+  function changeQuantity(productId, value, size) {
     const quantity = Math.max(1, Number(value) || 1);
-    updateQuantity(productId, quantity);
+    updateQuantity(productId, quantity, size);
   }
 
   return (
@@ -58,9 +58,9 @@ export default function CartPage() {
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-4">
               <h2 className="text-lg font-semibold text-gray-900">Your products</h2>
-              {items.map(({ product, quantity }) => (
+              {items.map(({ product, quantity, size }) => (
                 <div
-                  key={product._id}
+                  key={product._id + size}
                   className="p-4 border rounded-2xl bg-white hover:shadow-sm transition-shadow"
                 >
                   <div className="flex items-center gap-4">
@@ -69,6 +69,7 @@ export default function CartPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="font-semibold text-gray-900 truncate">{product.name}</div>
+                          {size && <small>Size {size}</small>}
                           <div className="text-sm text-gray-500 mt-1">{formatPrice(product.price)} each</div>
                         </div>
                       </div>
@@ -83,7 +84,7 @@ export default function CartPage() {
                       <span className="text-sm text-gray-600">Quantity</span>
                       <button
                         type="button"
-                        onClick={() => changeQuantity(product._id, quantity - 1)}
+                        onClick={() => changeQuantity(product._id, quantity - 1, size)}
                         disabled={quantity <= 1}
                         className="w-8 h-8 border rounded-lg text-lg disabled:opacity-40"
                         aria-label={`Decrease ${product.name} quantity`}
@@ -91,24 +92,24 @@ export default function CartPage() {
                         -
                       </button>
                       <input
-                        id={`quantity-${product._id}`}
+                        id={`quantity-${product._id}-${size}`}
                         type="number"
                         min="1"
                         value={quantity}
-                        onChange={(event) => changeQuantity(product._id, event.target.value)}
+                        onChange={(event) => changeQuantity(product._id, event.target.value, size)}
                         className="w-14 p-2 border rounded-lg text-center"
                         aria-label={`${product.name} quantity`}
                       />
                       <button
                         type="button"
-                        onClick={() => changeQuantity(product._id, quantity + 1)}
+                        onClick={() => changeQuantity(product._id, quantity + 1, size)}
                         className="w-8 h-8 border rounded-lg text-lg"
                         aria-label={`Increase ${product.name} quantity`}
                       >
                         +
                       </button>
                     </div>
-                    <button type="button" onClick={() => removeFromCart(product._id)} className="text-sm text-red-600 hover:text-red-700 font-medium">Remove product</button>
+                    <button type="button" onClick={() => removeFromCart(product._id, size)} className="text-sm text-red-600 hover:text-red-700 font-medium">Remove product</button>
                   </div>
                 </div>
               ))}

@@ -71,7 +71,7 @@ export default function AboutPage() {
 
 
           <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-5">
-            About <span className="text-yellow-300">Oricon</span>
+            About <span className="text-yellow-300">Crafio</span>
           </h1>
 
           <p className="text-xl md:text-2xl text-blue-50">
@@ -124,7 +124,7 @@ export default function AboutPage() {
             </h2>
 
             <p className="text-gray-600 text-lg leading-8 mb-5">
-              Oricon Handmade Handicrafts celebrates India's rich cultural
+              Crafio Handmade Handicrafts celebrates India's rich cultural
               heritage through beautiful handmade products created by talented
               artisans.
             </p>
@@ -252,7 +252,7 @@ export default function AboutPage() {
               >
                 <img
                   src={`/Images/${img}`}
-                  alt="Oricon Handicraft"
+                  alt="Crafio Handicraft"
                   className="w-full h-52 object-cover group-hover:scale-110 transition duration-500"
                 />
               </div>

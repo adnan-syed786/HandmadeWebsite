@@ -25,7 +25,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const orderItems = useMemo(() => items.map(({product, quantity}) => ({ product: product._id, quantity, price: product.price })), [items]);
+  const orderItems = useMemo(() => items.map(({product, quantity, size}) => ({ product: product._id, size, quantity, price: product.price })), [items]);
 
   async function createPaymentIntent() {
     const res = await fetch(apiUrl('/api/payments/create-payment-intent'), {

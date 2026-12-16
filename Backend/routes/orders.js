@@ -25,10 +25,17 @@ router.post(
 
     try {
       // Optional: validate stock
+      const requested = new Map();
       for (const item of products) {
         const prod = await Product.findById(item.product);
         if (!prod) return res.status(400).json({ error: "Invalid product in cart" });
-        if (prod.stock < item.quantity)
+        if (!Number.isInteger(item.quantity) || item.quantity < 1)
+          return res.status(400).json({ error: "Invalid quantity" });
+        if (prod.sizes?.length && (!prod.sizes.includes(item.size) || prod.unavailableSizes.includes(item.size)))
+          return res.status(400).json({ error: "Selected size unavailable" });
+        const total = (requested.get(item.product) || 0) + item.quantity;
+        requested.set(item.product, total);
+        if (prod.stock < total)
           return res.status(400).json({ error: `Insufficient stock for ${prod.name}` });
       }
 

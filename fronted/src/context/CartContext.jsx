@@ -5,24 +5,25 @@ const CartContext = createContext(null);
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]); // {product, quantity}
 
-  function addToCart(product, quantity = 1) {
+  function addToCart(product, quantity = 1, size = product.sizes?.find(option => !product.unavailableSizes?.includes(option)) || '') {
+    if (product.sizes?.length && (!size || product.unavailableSizes?.includes(size))) return;
     setItems(prev => {
-      const idx = prev.findIndex(i => i.product._id === product._id);
+      const idx = prev.findIndex(i => i.product._id === product._id && i.size === size);
       if (idx >= 0) {
         const copy = [...prev];
         copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + quantity };
         return copy;
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity, size }];
     });
   }
 
-  function removeFromCart(productId) {
-    setItems(prev => prev.filter(i => i.product._id !== productId));
+  function removeFromCart(productId, size = '') {
+    setItems(prev => prev.filter(i => i.product._id !== productId || i.size !== size));
   }
 
-  function updateQuantity(productId, quantity) {
-    setItems(prev => prev.map(i => i.product._id === productId ? { ...i, quantity } : i));
+  function updateQuantity(productId, quantity, size = '') {
+    setItems(prev => prev.map(i => i.product._id === productId && i.size === size ? { ...i, quantity } : i));
   }
 
   function clearCart() { setItems([]); }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 import "./ShopPage.css";
 
@@ -17,6 +17,23 @@ const categories = [
   "Wooden Crafts",
   "Textiles",
 ];
+
+function matchesCategory(value = "", selected) {
+  const normalize = (name) => name.toLowerCase().replace(/[\s_-]+/g, "");
+  const actual = normalize(value || "");
+  return actual === normalize(selected) || (normalize(selected) === "woodencrafts" && actual === "woodwork");
+}
+
+const featuredNames = [
+  "Woven Seagrass Storage Basket",
+  "Block-Print Cotton Scarf",
+  "Artisanal Charcoal Soap Bar",
+];
+
+function featuredRank(product) {
+  const index = featuredNames.indexOf(product.name);
+  return index < 0 ? featuredNames.length : index;
+}
 
 const materials = ["Cotton", "Jute", "Wood", "Clay", "Ceramic", "Metal"];
 
@@ -84,32 +101,7 @@ function ShopPage() {
     setError("");
 
     try {
-      const params = new URLSearchParams();
-
-      if (search.trim()) {
-        params.append("q", search.trim());
-      }
-
-      if (category) {
-        params.append("category", category);
-      }
-
-      if (minPrice) {
-        params.append("minPrice", minPrice);
-      }
-
-      if (maxPrice) {
-        params.append("maxPrice", maxPrice);
-      }
-
-      /*
-       * We handle sorting on frontend.
-       * This prevents the previous stale-state issue.
-       */
-      const response = await fetch(
-        apiUrl(`/api/products?${params.toString()}`),
-      );
-
+      const response = await fetch(apiUrl("/api/products"));
       const data = await response.json();
 
       if (!response.ok) {
@@ -157,6 +149,7 @@ function ShopPage() {
   /*
    * Filter products
    */
+  const priceLimit = Math.max(5000, ...products.map((p) => Number(p.price) || 0), Number(minPrice), Number(maxPrice));
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const productRating = Number(
@@ -175,9 +168,13 @@ function ShopPage() {
       const matchesMaterial =
         !material || product.material?.toLowerCase() === material.toLowerCase();
 
-      return matchesRating && matchesAvailability && matchesMaterial;
+      return matchesRating && matchesAvailability && matchesMaterial
+        && product.name?.toLowerCase().includes(search.trim().toLowerCase())
+        && (!category || matchesCategory(product.category, category))
+        && (!minPrice || product.price >= Number(minPrice))
+        && (!maxPrice || product.price <= Number(maxPrice));
     });
-  }, [products, rating, availability, material]);
+  }, [products, rating, availability, material, search, category, minPrice, maxPrice]);
 
   /*
    * Sort products
@@ -225,6 +222,9 @@ function ShopPage() {
          * then higher rated products.
          */
         return sorted.sort((a, b) => {
+          const featuredDifference = featuredRank(a) - featuredRank(b);
+          if (featuredDifference) return featuredDifference;
+
           const bestA = bestSellerIds.has(a._id) ? 1 : 0;
 
           const bestB = bestSellerIds.has(b._id) ? 1 : 0;
@@ -256,12 +256,7 @@ function ShopPage() {
 
     setFiltersOpen(false);
 
-    /*
-     * Reload all products
-     */
-    setTimeout(() => {
-      load();
-    }, 0);
+
   }
 
   /*
@@ -271,8 +266,6 @@ function ShopPage() {
     event?.preventDefault();
 
     setFiltersOpen(false);
-
-    load();
   }
 
   /*
@@ -303,6 +296,7 @@ function ShopPage() {
       <form className="shop-filters" onSubmit={applyFilters}>
         <div className="filter-heading">
           <span>Filters</span>
+          <button type="button" className="filter-reset" onClick={clearFilters}>Clear All</button>
 
           <button
             type="button"
@@ -327,7 +321,7 @@ function ShopPage() {
         </label>
 
         {/* Categories */}
-        <fieldset>
+        <fieldset className="catalog-pills">
           <legend>Categories</legend>
 
           <label>
@@ -345,7 +339,7 @@ function ShopPage() {
               <input
                 type="radio"
                 name="category"
-                checked={category === item.toLowerCase()}
+                checked={category.toLowerCase() === item.toLowerCase()}
                 onChange={() => setCategory(item.toLowerCase())}
               />
 
@@ -360,49 +354,58 @@ function ShopPage() {
 
           <div className="price-inputs">
             <label>
-              <span>Min</span>
+              <span className="sr-only">Minimum price in rupees</span>
+              <b aria-hidden="true">&#8377;</b>
 
               <input
                 type="number"
                 min="0"
                 value={minPrice}
                 onChange={(event) => setMinPrice(event.target.value)}
-                placeholder="₹0"
+                placeholder="0"
               />
             </label>
-
             <label>
-              <span>Max</span>
+              <span className="sr-only">Maximum price in rupees</span>
+              <b aria-hidden="true">&#8377;</b>
 
               <input
                 type="number"
                 min="0"
                 value={maxPrice}
                 onChange={(event) => setMaxPrice(event.target.value)}
-                placeholder="₹5000"
+                placeholder={priceLimit.toLocaleString("en-IN")}
               />
             </label>
           </div>
+          <div className="shop-range" style={{
+            "--start": (Number(minPrice || 0) / priceLimit) * 100 + "%",
+            "--end": (Number(maxPrice || priceLimit) / priceLimit) * 100 + "%",
+          }}>
+            <input type="range" aria-label="Minimum price" min="0" max={priceLimit} value={minPrice || 0} onChange={e => setMinPrice(String(Math.min(+e.target.value, Number(maxPrice || priceLimit))))} />
+            <input type="range" aria-label="Maximum price" min="0" max={priceLimit} value={maxPrice || priceLimit} onChange={e => setMaxPrice(String(Math.max(+e.target.value, Number(minPrice))))} />
+          </div>
+          <small>Min: ₹{Number(minPrice || 0).toLocaleString("en-IN")} — Max: ₹{Number(maxPrice || priceLimit).toLocaleString("en-IN")}</small>
         </fieldset>
 
         {/* Rating */}
         <fieldset>
           <legend>Rating</legend>
 
-          {[5, 4, 3].map((value) => (
+          {[4, 3, 2].map((value) => (
             <label key={value}>
               <input
-                type="radio"
+                type="checkbox"
                 name="rating"
                 checked={rating === String(value)}
-                onChange={() => setRating(String(value))}
+                onChange={e => setRating(e.target.checked ? String(value) : "")}
               />
               <span className="filter-stars">
                 {"★".repeat(value)}
 
-                <span>{"★".repeat(5 - value)}</span>
+                <span>{"☆".repeat(5 - value)}</span>
               </span>
-              & up
+              {value}.0 &amp; up
             </label>
           ))}
         </fieldset>
@@ -466,9 +469,7 @@ function ShopPage() {
             Apply Filters
           </button>
 
-          <button type="button" className="clear-button" onClick={clearFilters}>
-            Clear All
-          </button>
+
         </div>
       </form>
     );
@@ -483,15 +484,7 @@ function ShopPage() {
             SHOP INTRO
         ========================== */}
         <div className="shop-intro">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
 
-            <span>/</span>
-
-            <span>Shop</span>
-          </nav>
-
-          <p className="section-kicker">Handmade, thoughtfully chosen</p>
 
           <h1>
             Explore Our <span>Crafts</span>
@@ -557,18 +550,9 @@ function ShopPage() {
               </span>
 
               <div className="results-toolbar-actions">
-                <Link
-                  className="desktop-filter-link"
-                  to="#shop-filters"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setFiltersOpen(true);
-                  }}
-                >
-                  <i className="bx bx-filter-alt" /> Filters
-                </Link>
+
                 <label>
-                  Sort by{" "}
+                  Sort by:
                   <select value={sort} onChange={updateSort}>
                     {sortOptions.map((option) => (
                       <option value={option.value} key={option.value}>
@@ -662,12 +646,14 @@ function ShopPage() {
                       role="button"
                       tabIndex={0}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
+                        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                          event.preventDefault();
                           handleProductClick(product);
                         }
                       }}
                     >
                       <ProductCard
+                        catalog
                         product={product}
                         img={imageUrl(product.imageUrl || product.images?.[0])}
                         title={product.name}
@@ -685,26 +671,7 @@ function ShopPage() {
               </div>
             )}
 
-            {/* =========================
-                PAGINATION
-            ========================== */}
-            {!loading && !error && visibleProducts.length > 0 && (
-              <nav className="pagination" aria-label="Product pagination">
-                <button type="button" disabled>
-                  <i className="bx bx-chevron-left" />
-                  Previous
-                </button>
 
-                <button type="button" className="active">
-                  1
-                </button>
-
-                <button type="button" disabled>
-                  Next
-                  <i className="bx bx-chevron-right" />
-                </button>
-              </nav>
-            )}
           </section>
         </div>
       </main>

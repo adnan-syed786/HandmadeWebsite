@@ -64,7 +64,7 @@ npm start
 
 2. Start the Frontend development server:
 ```bash
-cd fronted
+cd frontedpm 
 npm run dev
 ```
 
