@@ -5,11 +5,15 @@ import Footer from "../../components/Footer";
 import { useAuth } from "../../context/useAuth";
 import { apiUrl } from "../../config/api";
 import "./AdminPage.css";
+import ProductDetailsFields from './ProductDetailsFields';
+import { emptyProductDetails, appendProductDetails } from './productDetails';
+import ProductDetailsPreview from './ProductDetailsPreview';
 
 const MAX_IMAGES = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const acceptedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const initialForm = {
+  ...emptyProductDetails,
   name: "",
   description: "",
   price: "",
@@ -121,6 +125,7 @@ export default function AddProduct() {
       formData.append("price", form.price);
       formData.append("category", form.category.trim());
       formData.append("stock", form.stock);
+      appendProductDetails(formData, form);
       images.forEach(({ file }) => formData.append("images", file));
 
       const res = await fetch(apiUrl("/api/products"), {
@@ -129,7 +134,7 @@ export default function AddProduct() {
         body: formData,
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to add product");
+      if (!res.ok) throw new Error(data.error || data.errors?.[0]?.msg || "Failed to add product");
       setSuccess("Product created successfully.");
       setForm(initialForm);
       images.forEach(({ preview }) => URL.revokeObjectURL(preview));
@@ -229,6 +234,9 @@ export default function AddProduct() {
                   onChange={update("stock")}
                 />
               </div>
+            </div>
+            <div className="admin-form-grid">
+              <ProductDetailsFields form={form} update={update} prefix="product-details" />
             </div>
             <div className="admin-image-uploader">
               <div className="admin-upload-heading">
@@ -350,6 +358,7 @@ export default function AddProduct() {
                 ? `₹${Number(form.price).toLocaleString("en-IN")}`
                 : "Price"}
             </p>
+            <ProductDetailsPreview form={form} />
           </aside>
         </form>
       </main>

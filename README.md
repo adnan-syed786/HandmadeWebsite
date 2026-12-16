@@ -121,6 +121,17 @@ backend has a separate HTTPS origin, set `VITE_API_BASE` before building; see
 frontend environment variables.
 
 Set `MONGO_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, and `PORT` on the backend host.
+
+Admin product creation and editing save the gallery, original price, material, size options,
+unavailable sizes, size guide, key features and care instructions alongside the basic listing.
+Size options are comma separated in the form; features use one line per feature. Customer
+ratings are calculated from reviews. These details are returned by the product API and shown
+in the product page and admin preview.
+
+To initialize missing fields on existing products, run `npm run migrate:product-details`
+from `Backend` to preview the counts, then `npm run migrate:product-details -- --apply`.
+The script uses `MONGO_DB_NAME` (default `orion_crafts`) and only fills absent fields;
+it preserves existing product values, prices, stock, reviews and images.
 Use MongoDB Atlas or a replica set: checkout uses transactions so orders and
 stock updates commit together. The backend waits for MongoDB before listening.
 Configure the Atlas network allowlist for the backend host and use HTTPS.

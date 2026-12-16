@@ -34,7 +34,7 @@ function formatPrice(value) {
     : `₹${text}`;
 }
 
-function ProductCard({ img, title, price, tag, product, catalog = false, showBadge = !catalog, onPreview }) {
+function ProductCard({ img, title, price, tag, product, catalog = false, showBadge = !catalog }) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const navigate = useNavigate();
@@ -142,11 +142,7 @@ function ProductCard({ img, title, price, tag, product, catalog = false, showBad
       </div>
       <div className="product-details">
         <p className="catalog-category">{catalog ? product?.category : [product?.material, product?.category].filter(Boolean).join(" • ")}</p>
-        <h3>{onPreview ? (
-          <button className="product-preview-title" type="button" onClick={onPreview} aria-label={`Quick preview of ${title}`}>
-            {title}
-          </button>
-        ) : title}</h3>
+        <h3>{title}</h3>
         <div
           className="product-rating"
           aria-label={rating ? `${rating} out of 5 stars` : "No reviews yet"}

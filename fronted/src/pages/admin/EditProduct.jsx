@@ -6,6 +6,9 @@ import { useAuth } from "../../context/useAuth";
 import { apiUrl } from "../../config/api";
 import { imageUrl } from "../../config/image";
 import "./AdminPage.css";
+import ProductDetailsFields from './ProductDetailsFields';
+import { emptyProductDetails, detailsFromProduct, appendProductDetails } from './productDetails';
+import ProductDetailsPreview from './ProductDetailsPreview';
 
 const MAX_IMAGES = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -17,7 +20,7 @@ export default function EditProduct() {
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const previewUrls = useRef(new Set());
-  const [form, setForm] = useState({ name: "", description: "", price: "", category: "", stock: "" });
+  const [form, setForm] = useState({ ...emptyProductDetails, name: "", description: "", price: "", category: "", stock: "" });
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -38,7 +41,7 @@ export default function EditProduct() {
         if (!res.ok) throw new Error(data.error || "Failed to load product");
         if (!active) return;
         const existing = Array.isArray(data.images) && data.images.length ? data.images : data.imageUrl ? [data.imageUrl] : [];
-        setForm({ name: data.name || "", description: data.description || "", price: data.price ?? "", category: data.category || "", stock: data.stock ?? "" });
+        setForm({ ...detailsFromProduct(data), name: data.name || "", description: data.description || "", price: data.price ?? "", category: data.category || "", stock: data.stock ?? "" });
         setImages(existing.slice(0, MAX_IMAGES).map((url) => ({ url, preview: imageUrl(url), file: null })));
       } catch (err) {
         if (active) setError(err.message);
@@ -103,12 +106,13 @@ export default function EditProduct() {
     try {
       const formData = new FormData();
       Object.entries(form).forEach(([key, value]) => formData.append(key, value));
+      appendProductDetails(formData, form);
       formData.append("keepImages", JSON.stringify(images.filter(({ file }) => !file).map(({ url }) => url)));
       images.filter(({ file }) => file).forEach(({ file }) => formData.append("images", file));
 
       const res = await fetch(apiUrl(`/api/products/${id}`), { method: "PUT", headers: { authToken: token }, body: formData });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Update failed");
+      if (!res.ok) throw new Error(data.error || data.errors?.[0]?.msg || "Update failed");
       setSuccess("Product updated successfully.");
       setTimeout(() => navigate("/admin/products"), 700);
     } catch (err) {
@@ -137,6 +141,7 @@ export default function EditProduct() {
               <div className="admin-field"><label htmlFor="edit-product-price">Price (₹)</label><input id="edit-product-price" required min="0.01" step="0.01" type="number" value={form.price} onChange={update("price")} /></div>
               <div className="admin-field"><label htmlFor="edit-product-stock">Stock</label><input id="edit-product-stock" min="0" type="number" value={form.stock} onChange={update("stock")} /></div>
             </div>
+            <div className="admin-form-grid"><ProductDetailsFields form={form} update={update} prefix="edit-details" /></div>
             <div className="admin-image-uploader">
               <div className="admin-upload-heading"><div><span className="admin-kicker">Product gallery</span><h3>Product images</h3></div><strong>{images.length} / {MAX_IMAGES}</strong></div>
               <input ref={inputRef} className="admin-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple onChange={(event) => { addImages(event.target.files); event.target.value = ""; }} />
@@ -146,7 +151,7 @@ export default function EditProduct() {
             </div>
             <div className="admin-form-actions"><Link className="admin-secondary-btn" to="/admin/products">Cancel</Link><button className="admin-primary-btn" type="submit" disabled={saving}>{saving ? "Saving..." : "Save changes ↗"}</button></div>
           </section>
-          <aside className="admin-card admin-preview"><span className="admin-kicker">Preview</span><h3>{form.name || "Product"}</h3>{images[0] ? <img className="admin-preview-image" src={images[0].preview} alt={form.name} /> : <div className="admin-preview-empty"><span>＋</span><span>No main image available.</span></div>}<p>{form.category || "Category"} · {form.stock || 0} in stock</p></aside>
+          <aside className="admin-card admin-preview"><span className="admin-kicker">Preview</span><h3>{form.name || "Product"}</h3>{images[0] ? <img className="admin-preview-image" src={images[0].preview} alt={form.name} /> : <div className="admin-preview-empty"><span>＋</span><span>No main image available.</span></div>}<p>{form.category || "Category"} · {form.stock || 0} in stock</p><ProductDetailsPreview form={form} /></aside>
         </form>
       </main>
       <Footer />

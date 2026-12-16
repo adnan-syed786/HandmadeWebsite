@@ -24,33 +24,11 @@
 .view-all-btn:focus-visible, .trending-product button:focus-visible { outline: 3px solid #d95d4580; outline-offset: 3px; }
 
 .bestseller-products { width: min(100%, 1500px); margin: 0 auto; }
-.product-preview-title { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.product-preview-title:hover { text-decoration: underline; }
 
-.preview-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: #171a18aa; }
-.preview-modal { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: min(850px, 100%); max-height: min(620px, 90vh); overflow: auto; background: #fffdf9; box-shadow: 0 24px 80px #0004; }
-.preview-modal > img { width: 100%; height: 100%; min-height: 420px; max-height: 620px; object-fit: cover; background: #f0ece5; }
-.preview-content { align-self: center; padding: 42px 36px; }
-.preview-close { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #26342e; font-size: 25px; cursor: pointer; }
-.preview-category { color: #a0765c; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
-.preview-content h2 { margin: 9px 0; color: #20342e; font: 400 32px/1.2 Georgia, "Times New Roman", serif; }
-.preview-rating { color: #b37a22; }
-.preview-rating span { margin-left: 7px; color: #777; font-size: 13px; }
-.preview-price { margin: 18px 0; color: #20342e; font-size: 24px; font-weight: 700; }
-.preview-description { color: #666b65; font-size: 14px; line-height: 1.7; }
-.preview-buy-row { display: flex; gap: 12px; margin-top: 24px; }
-.preview-quantity { display: flex; align-items: center; gap: 8px; color: #555; font-size: 13px; }
-.preview-quantity input { width: 62px; height: 42px; padding: 0 8px; border: 1px solid #d8d5ce; }
-.preview-add { flex: 1; border: 0; background: #20342e; color: #fff; font-weight: 700; cursor: pointer; }
-.preview-add:hover { background: #d95d45; }
 
 @media (max-width: 600px) {
   .trending-product { padding: 52px 16px; }
   .trending-header { align-items: center; flex-direction: column; margin-bottom: 28px; text-align: center; }
   .trending-heading { text-align: center; }
   .section-subtitle { font-size: 14px; }
-  .preview-modal { grid-template-columns: 1fr; max-width: 460px; }
-  .preview-modal > img { min-height: 0; max-height: 35vh; aspect-ratio: 4 / 3; }
-  .preview-content { padding: 24px 22px; }
-  .preview-content h2 { font-size: 26px; }
 }

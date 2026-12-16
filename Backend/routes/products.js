@@ -4,6 +4,7 @@ const fetchuser = require("../Middleware/fetchuser");
 const isAdmin = require("../Middleware/isAdmin");
 const Product = require("../Models/Product");
 const Order = require("../Models/Order");
+const { productDetails, ProductDetailsError } = require("../utils/productDetails");
 const {
   uploadProductImages,
   storedImagePath,
@@ -99,24 +100,24 @@ router.post(
   ],
   async (req, res) => {
     const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    if (!errors.isEmpty()) {
+      req.files?.forEach((file) => removeStoredImage(storedImagePath(file)));
+      return res.status(400).json({ errors: errors.array() });
+    }
     try {
       if (!req.files?.length) {
         return res.status(400).json({ error: "Please select at least one image." });
       }
       const images = req.files.map(storedImagePath);
       const product = await Product.create({
-        name: req.body.name,
-        description: req.body.description,
-        price: Number(req.body.price),
-        category: req.body.category,
-        stock: Number(req.body.stock),
+        ...productDetails(req.body),
         imageUrl: images[0],
         images,
       });
       res.status(201).json(product);
     } catch (err) {
       req.files?.forEach((file) => removeStoredImage(storedImagePath(file)));
+      if (err instanceof ProductDetailsError || err.name === 'ValidationError') return res.status(400).json({ error: err.message });
       console.error(err);
       res.status(500).json({ error: "Internal Server Error" });
     }
@@ -133,9 +134,14 @@ router.put("/:id", fetchuser, isAdmin, uploadProductImages, async (req, res) => 
     }
 
     const isMultipart = req.is("multipart/form-data");
+    const details = productDetails(req.body, product.toObject());
+    const existingImages = product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : [];
     const keepImages = isMultipart
       ? JSON.parse(req.body.keepImages || "[]")
-      : product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : [];
+      : existingImages;
+    if (!Array.isArray(keepImages) || keepImages.some(image => typeof image !== 'string' || !existingImages.includes(image)) || new Set(keepImages).size !== keepImages.length) {
+      throw new ProductDetailsError('Invalid image selection.');
+    }
     const newImages = (req.files || []).map(storedImagePath);
     const images = [...keepImages, ...newImages];
     if (images.length > 5) {
@@ -144,11 +150,7 @@ router.put("/:id", fetchuser, isAdmin, uploadProductImages, async (req, res) => 
     }
 
     const updated = await Product.findByIdAndUpdate(req.params.id, {
-      name: req.body.name,
-      description: req.body.description,
-      price: Number(req.body.price),
-      category: req.body.category,
-      stock: Number(req.body.stock),
+      ...details,
       imageUrl: images[0] || "",
       images,
     }, { new: true, runValidators: true });
@@ -160,8 +162,9 @@ router.put("/:id", fetchuser, isAdmin, uploadProductImages, async (req, res) => 
     res.json(updated);
   } catch (err) {
     req.files?.forEach((file) => removeStoredImage(storedImagePath(file)));
-    console.error(err);
     if (err instanceof SyntaxError) return res.status(400).json({ error: "Invalid image selection." });
+    if (err instanceof ProductDetailsError || err.name === 'ValidationError') return res.status(400).json({ error: err.message });
+    console.error(err);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
