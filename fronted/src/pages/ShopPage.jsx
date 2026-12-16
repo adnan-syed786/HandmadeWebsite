@@ -65,28 +65,37 @@ const sortOptions = [
 ];
 
 function ShopPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
 
-  const [search, setSearch] = useState(
-    searchParams.get("search") || searchParams.get("q") || "",
-  );
+  const search = searchParams.get("search") || searchParams.get("q") || "";
+  const category = searchParams.get("category") || "";
+  const sort = searchParams.get("sort") || "recommended";
+  const minPrice = searchParams.get("minPrice") || "";
+  const maxPrice = searchParams.get("maxPrice") || "";
+  const rating = searchParams.get("rating") || "";
+  const availability = searchParams.get("availability") || "";
+  const material = searchParams.get("material") || "";
 
-  const [category, setCategory] = useState(searchParams.get("category") || "");
-
-  const [sort, setSort] = useState("recommended");
-
-  const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "");
-
-  const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
-
-  const [rating, setRating] = useState(searchParams.get("rating") || "");
-  const [availability, setAvailability] = useState(
-    searchParams.get("availability") || "",
-  );
-  const [material, setMaterial] = useState(searchParams.get("material") || "");
+  function setFilter(key, value) {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (key === "search") next.delete("q");
+      if (value) next.set(key, value);
+      else next.delete(key);
+      return next;
+    }, { replace: true });
+  }
+  const setSearch = value => setFilter("search", value);
+  const setCategory = value => setFilter("category", value);
+  const setSort = value => setFilter("sort", value);
+  const setMinPrice = value => setFilter("minPrice", value);
+  const setMaxPrice = value => setFilter("maxPrice", value);
+  const setRating = value => setFilter("rating", value);
+  const setAvailability = value => setFilter("availability", value);
+  const setMaterial = value => setFilter("material", value);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -123,7 +132,6 @@ function ShopPage() {
   useEffect(() => {
     load();
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /*
@@ -245,14 +253,7 @@ function ShopPage() {
    * Clear all filters
    */
   function clearFilters() {
-    setSearch("");
-    setCategory("");
-    setSort("recommended");
-    setMinPrice("");
-    setMaxPrice("");
-    setRating("");
-    setAvailability("");
-    setMaterial("");
+    setSearchParams({}, { replace: true });
 
     setFiltersOpen(false);
 

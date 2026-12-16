@@ -14,14 +14,14 @@ A full-stack e-commerce application built with Node.js, Express, and React.
 - Shopping cart functionality
 - Order management
 - Admin dashboard
-- Payment processing
+- Cash-on-delivery checkout
 - Product reviews
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js 22.12 or higher
 - MongoDB
 - npm or yarn
 
@@ -64,7 +64,7 @@ npm start
 
 2. Start the Frontend development server:
 ```bash
-cd frontedpm 
+cd fronted
 npm run dev
 ```
 
@@ -81,6 +81,54 @@ npm run seed:products
 The seed command is safe to repeat and skips insertion when products already
 exist. To import all products from `fronted/product.json` instead, use
 `npm run import:products`.
+
+### Administrator access
+
+All public signups receive the `user` role, including the first account. Login
+uses the role stored in MongoDB; there is no selectable admin role, default admin
+password, or public role-change endpoint. Every admin API request reads the
+current database role, so changing the frontend or token role cannot grant access.
+
+To authorize an administrator, find that person's existing account in the `users`
+collection using MongoDB Compass and change only its `role` field to `admin`.
+Set it back to `user` to revoke access. Make this change only through your trusted
+database account. Existing database roles are not changed by this code update.
+
+### Validation
+
+Run `npm test` in `Backend`, and `npm run lint` and `npm run build` in `fronted`.
+Backend tests use transactional test doubles and do not change the application database.
+
+The optional Atlas integration suite creates and removes a randomly named temporary
+`crafio_qa_...` database. It tests signup, login, COD orders, authoritative prices,
+stock rollback, concurrent purchases, and reviews. It requires an Atlas database
+user allowed to create and drop that separate database. In PowerShell, run:
+
+```powershell
+cd Backend
+$env:RUN_ATLAS_TESTS = '1'
+node --test tests/atlas-checkout.test.js
+Remove-Item Env:RUN_ATLAS_TESTS
+```
+
+### Deployment configuration
+
+Build `fronted` with `npm run build` and serve `fronted/dist` with an SPA fallback
+to `index.html` for client routes. By default the browser requests `/api` and
+`/uploads` on the website's origin; route both prefixes to the backend. If the
+backend has a separate HTTPS origin, set `VITE_API_BASE` before building; see
+`fronted/.env.example`. Never include database credentials or JWT secrets in
+frontend environment variables.
+
+Set `MONGO_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, and `PORT` on the backend host.
+Use MongoDB Atlas or a replica set: checkout uses transactions so orders and
+stock updates commit together. The backend waits for MongoDB before listening.
+Configure the Atlas network allowlist for the backend host and use HTTPS.
+Store `Backend/uploads` on persistent storage so product uploads survive deploys.
+
+The storefront supports cash on delivery only. No online payment gateway or
+payment credentials are needed. Placeholder newsletter forms have been removed;
+email subscription and delivery require a mailing integration before reintroducing them.
 
 ## Technologies Used
 

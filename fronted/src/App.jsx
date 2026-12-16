@@ -18,13 +18,10 @@ import EditProduct from './pages/admin/EditProduct';
 import Orders from './pages/admin/Orders';
 import Users from './pages/admin/Users';
 
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
-import { Elements } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
-
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PK || '');
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -72,7 +69,6 @@ function App() {
       <AuthProvider>
       <CartProvider>
         <WishlistProvider>
-          <Elements stripe={stripePromise}>
             <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ShopPage />} />
@@ -93,7 +89,6 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             </Routes>
-          </Elements>
         </WishlistProvider>
       </CartProvider>
       </AuthProvider>

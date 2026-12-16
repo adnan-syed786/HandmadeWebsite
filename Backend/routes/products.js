@@ -12,6 +12,13 @@ const {
 
 const router = express.Router();
 
+router.param("id", (req, res, next, id) => {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return res.status(400).json({ error: "Invalid product ID" });
+  }
+  next();
+});
+
 // GET /api/products - list with search/filter/sort
 router.get("/", async (req, res) => {
   try {

@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 import { imageUrl } from '../config/image';
 import { Link } from 'react-router-dom';
 

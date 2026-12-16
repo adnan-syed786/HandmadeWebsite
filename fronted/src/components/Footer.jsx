@@ -1,18 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
 
 function Footer() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  function handleSubscribe(event) {
-    event.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail('');
-  }
-
   return (
     <>
       <footer className="contact">
@@ -48,14 +38,9 @@ function Footer() {
           </div>
 
           <div className="footer-newsletter">
-            <h4>Subscribe</h4>
-            <p>Get first access to new collections, thoughtful offers, and stories from our makers.</p>
-            <form className="subscribe-form" onSubmit={handleSubscribe}>
-              <label className="sr-only" htmlFor="footer-email">Email address</label>
-              <input id="footer-email" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setSubscribed(false); }} placeholder="Your email address" required />
-              <button type="submit" aria-label="Subscribe"><i className="bx bx-arrow-up-right"></i></button>
-            </form>
-            {subscribed && <p className="subscribe-success">Thanks, you are on the list.</p>}
+            <h4>Discover Crafio</h4>
+            <p>Explore handmade pieces and discover your next favourite.</p>
+            <Link to="/shop">Browse the collection <i className="bx bx-arrow-up-right"></i></Link>
           </div>
         </div>
         <div className="footer-bottom">

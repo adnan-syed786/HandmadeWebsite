@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ProductCard.css";
-import { useWishlist } from "../context/WishlistContext";
-import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/useWishlist";
+import { useCart } from "../context/useCart";
 import { imageUrl } from "../config/image";
 
 function getImages(product, img) {

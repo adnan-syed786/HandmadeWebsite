@@ -23,10 +23,9 @@ const OrderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["card", "cod"],
-      default: "card",
+      enum: ["cod"],
+      default: "cod",
     },
-    paymentId: { type: String },
   },
   { timestamps: true }
 );
