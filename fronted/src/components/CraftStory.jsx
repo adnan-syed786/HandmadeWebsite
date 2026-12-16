@@ -8,8 +8,8 @@ function CraftStory() {
       <div className="craft-story-image"><img src="/Images/update.jpg" alt="Artisan arranging handmade crafts" loading="lazy" /></div>
       <div className="craft-story-copy">
         <p className="section-kicker">Made with meaning</p>
-        <h2 id="story-heading">The Story Behind <span>ORION</span></h2>
-        <p>ORICON brings handmade craftsmanship into a modern shopping experience, making it easier to find objects with a story and a sense of place.</p>
+        <h2 id="story-heading">The Story Behind <span>CRAFIO</span></h2>
+        <p>CRAFIO brings handmade craftsmanship into a modern shopping experience, making it easier to find objects with a story and a sense of place.</p>
         <ul>
           <li><i className="bx bx-check" /> Traditional techniques, thoughtfully carried forward</li>
           <li><i className="bx bx-check" /> Artisan stories behind every collection</li>
