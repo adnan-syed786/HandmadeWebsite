@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { apiUrl } from "../../config/api";
 import "./AdminPage.css";
 
@@ -23,8 +23,9 @@ export default function Orders() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const [updateMessage, setUpdateMessage] = useState("");
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
+    setError("");
     try {
       const res = await fetch(apiUrl("/api/admin/orders"), {
         headers: { authToken: token },
@@ -37,10 +38,10 @@ export default function Orders() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [token]);
   useEffect(() => {
     load();
-  }, [token]);
+  }, [load]);
   async function updateStatus(id, status) {
     try {
       const res = await fetch(apiUrl(`/api/admin/orders/${id}/status`), {

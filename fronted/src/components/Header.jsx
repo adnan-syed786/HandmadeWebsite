@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Header.css';
 
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import { useWishlist } from '../context/WishlistContext';
+import { useAuth } from '../context/useAuth';
+import { useCart } from '../context/useCart';
+import { useWishlist } from '../context/useWishlist';
 import { apiUrl } from '../config/api';
 
 function Header() {

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiUrl } from '../config/api';
 import { imageUrl } from '../config/image';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 import ProductCard from './ProductCard';
 import '../pages/ShopPage.css';
 import './TrendingProducts.css';

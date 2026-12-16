@@ -1,19 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/useCart';
+import { useAuth } from '../context/useAuth';
 import { apiUrl } from '../config/api';
-import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import { Navigate } from 'react-router-dom';
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
   const { user, token } = useAuth();
-  const stripe = useStripe();
-  const elements = useElements();
 
   const [step, setStep] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState('cod'); // Only COD available
   const [shipping, setShipping] = useState(() => ({
     name: user?.name || '',
     address: user?.address || '',
@@ -24,34 +21,22 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [placedTotal, setPlacedTotal] = useState(0);
 
-  const orderItems = useMemo(() => items.map(({product, quantity, size}) => ({ product: product._id, size, quantity, price: product.price })), [items]);
+  const orderItems = useMemo(() => items.map(({product, quantity, size}) => ({ product: product._id, size, quantity })), [items]);
 
-  async function createPaymentIntent() {
-    const res = await fetch(apiUrl('/api/payments/create-payment-intent'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', authToken: token },
-      body: JSON.stringify({ amount: Math.round(subtotal * 100), currency: 'usd' })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to initiate payment');
-    return data.clientSecret;
-  }
-
-  async function placeOrder(paymentId = '') {
+  async function placeOrder() {
     const res = await fetch(apiUrl('/api/orders'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', authToken: token },
       body: JSON.stringify({ 
         products: orderItems, 
-        totalAmount: subtotal, 
         shippingAddress: shipping, 
-        paymentMethod,
-        paymentId 
+        paymentMethod: 'cod',
       })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to create order');
+    if (!res.ok) throw new Error(data.error || data.errors?.[0]?.msg || 'Failed to create order');
     return data;
   }
 
@@ -61,7 +46,8 @@ export default function CheckoutPage() {
     setLoading(true);
     try {
       // Only Cash on Delivery - no payment processing needed
-      await placeOrder();
+      const order = await placeOrder();
+      setPlacedTotal(order.totalAmount);
       clearCart();
       setSuccess('Order placed successfully! Pay cash on delivery.');
       setStep(3);
@@ -72,27 +58,38 @@ export default function CheckoutPage() {
     }
   }
 
+  if (!items.length && step !== 3) return <Navigate to="/cart" replace />;
+
   return (
     <div>
       <Header />
       <section className="p-6 max-w-3xl mx-auto">
         <h1 className="text-2xl font-bold mb-6">Checkout</h1>
         {step === 1 && (
-          <div className="space-y-4">
+          <form className="space-y-4" onSubmit={event => { event.preventDefault(); setError(''); setStep(2); }}>
             <h2 className="text-xl font-semibold">Shipping Address</h2>
             {['name','address','city','zipCode','phoneNumber'].map((k) => (
               <div key={k}>
-                <label className="block text-sm font-medium mb-1">{k}</label>
-                <input className="w-full p-2 border rounded" value={shipping[k]||''} onChange={(e)=>setShipping(s=>({...s,[k]:e.target.value}))} />
+                <label htmlFor={`shipping-${k}`} className="block text-sm font-medium mb-1">{{ name: 'Full name', address: 'House number and street', city: 'City', zipCode: 'PIN code', phoneNumber: 'Mobile number' }[k]}</label>
+                <input id={`shipping-${k}`} name={k} required
+                  type={k === 'phoneNumber' ? 'tel' : 'text'}
+                  minLength={k === 'address' ? 5 : ['name', 'city'].includes(k) ? 2 : undefined}
+                  maxLength={k === 'address' ? 300 : 100}
+                  pattern={k === 'zipCode' ? '[1-9][0-9]{5}' : k === 'phoneNumber' ? '(\\+?91[\\s\\-]?)?[6-9][0-9]{9}' : k === 'address' ? '.*\\S.*\\S.*\\S.*\\S.*\\S.*' : '.*\\S.*\\S.*'}
+                  title={k === 'zipCode' ? 'Enter a valid 6-digit PIN code.' : k === 'phoneNumber' ? 'Enter a valid mobile number.' : 'Enter a valid shipping detail.'}
+                  autoComplete={{ name: 'name', address: 'street-address', city: 'address-level2', zipCode: 'postal-code', phoneNumber: 'tel' }[k]}
+                  className="w-full p-2 border rounded" value={shipping[k]||''} onChange={(e)=>setShipping(s=>({...s,[k]:e.target.value}))} />
               </div>
             ))}
-            <button onClick={()=>setStep(2)} className="px-4 py-2 bg-blue-600 text-white rounded">Continue to Payment</button>
-          </div>
+            <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">Continue to Payment</button>
+          </form>
         )}
 
         {step === 2 && (
           <form onSubmit={pay} className="space-y-4">
             <h2 className="text-xl font-semibold">Payment Method</h2>
+            <button type="button" onClick={() => setStep(1)} disabled={loading} className="text-blue-600 underline">Edit shipping address</button>
+            <p className="text-sm text-gray-600">Prices and stock are confirmed when you place your order.</p>
             
             <div className="p-4 bg-blue-50 border border-blue-200 rounded">
               <div className="flex items-center gap-3 mb-2">
@@ -134,6 +131,7 @@ export default function CheckoutPage() {
             <div className="p-6 border rounded-lg bg-green-50 text-green-700">
               <h2 className="text-2xl font-bold mb-2">Order Placed Successfully!</h2>
               <p className="text-lg">{success}</p>
+              <p className="mt-2 font-semibold">Order total: ₹{placedTotal.toFixed(2)}</p>
               <p className="mt-4 text-gray-600">Thank you for your order. We'll contact you shortly to confirm delivery details.</p>
               <button 
                 onClick={() => window.location.href = '/'} 

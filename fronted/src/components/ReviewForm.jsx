@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { apiUrl } from '../config/api';
 
 export default function ReviewForm({ productId, onSubmitted }) {

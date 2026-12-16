@@ -1,6 +1,5 @@
 require('dotenv').config();
 const connectToMongo = require("./db");
-connectToMongo();
 
 const express = require("express");
 const cors = require('cors');
@@ -18,13 +17,14 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/admin', require('./routes/admin'));
-app.use('/api/payments', require('./routes/payments'));
 
 app.get('/', (req, res) => {
   res.send('Crafio Handmade Crafts API is running');
 });
 
-app.listen(port, () => {
-  console.log(`Crafio backend listening on http://localhost:${port}`);
+connectToMongo().then(() => {
+  app.listen(port, () => {
+    console.log(`Crafio backend listening on http://localhost:${port}`);
+  });
 });
 

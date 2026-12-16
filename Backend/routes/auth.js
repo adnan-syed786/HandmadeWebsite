@@ -5,8 +5,9 @@ const { body, validationResult } = require("express-validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const fetchuser = require("../Middleware/fetchuser");
+const { normalizeEmail, emailFilter } = require("../utils/email");
 
-const JWT_SECRET = process.env.JWT_SECRET || "adnanisdmwad";
+const { JWT_SECRET } = require('../config/auth');
 
 // simple POST route
 // route 1 //no login required "/api/auth/createuser"
@@ -15,7 +16,7 @@ router.post(
   [
     //use express validator 
     body("name", "Enter a valid name").isLength({ min: 3 }),
-    body("email", "Enter a valid email").isEmail(),
+    body("email", "Enter a valid email").trim().isEmail().customSanitizer(normalizeEmail),
     body("phoneNumber", "Enter a valid phone number").isLength({ min: 10 }),
     body("address", "Enter a valid address").isLength({ min: 5 }),
     body("gender", "Select a valid gender").isIn([
@@ -39,7 +40,7 @@ router.post(
 
     try {
       // check whether the user with this email already exists
-      let user = await User.findOne({ email: req.body.email });
+      let user = await User.findOne(emailFilter(req.body.email));
       if (user) {
         return res
           .status(400)
@@ -49,10 +50,6 @@ router.post(
       //create a sequre password
   const salt = await bcrypt.genSalt(10);
   const secPass = await bcrypt.hash(req.body.password, salt);
-
-      // decide role: first user becomes admin for bootstrapping
-      const usersCount = await User.countDocuments();
-      const role = usersCount === 0 ? 'admin' : 'user';
 
       // create new user
       user = await User.create({
@@ -67,7 +64,8 @@ router.post(
         country: req.body.country,
         gender: req.body.gender,
         password: secPass,
-        role,
+        // Public registration never grants administrator privileges.
+        role: 'user',
       });
 
       //use jwt
@@ -79,6 +77,9 @@ router.post(
   const authToken = jwt.sign(data, JWT_SECRET);
   res.json({ authToken });
     } catch (err) {
+      if (err.code === 11000) {
+        return res.status(400).json({ error: "Sorry, a user with this email already exists" });
+      }
       console.error(err.message);
       res.status(500).send("Internal Server Error");
     }
@@ -90,7 +91,7 @@ router.post(
 router.post(
   "/login",
   [
-    body("email", "Enter a valid email").isEmail(),
+    body("email", "Enter a valid email").trim().isEmail().customSanitizer(normalizeEmail),
     body("password", "Password can't be blank").exists(),
   ],
   async (req, res) => {
@@ -104,7 +105,7 @@ router.post(
 
     try {
       // check if user exists
-      let user = await User.findOne({ email });
+      let user = await User.findOne(emailFilter(email));
       if (!user) {
         return res.status(400).json({ error: "Invalid credentials" });
       }
@@ -141,6 +142,7 @@ router.post(
 try {
     const userId = req.user.id;
     const loggedInUser = await User.findById(userId).select("-password");
+    if (!loggedInUser) return res.status(401).json({ error: "Account no longer exists" });
     res.send(loggedInUser);
 
 } 

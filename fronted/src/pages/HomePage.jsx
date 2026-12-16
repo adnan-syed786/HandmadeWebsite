@@ -9,7 +9,6 @@ import Services from '../components/Services';
 import CraftStory from '../components/CraftStory';
 import WhyChooseUs from '../components/WhyChooseUs';
 import Reviews from '../components/Reviews';
-import Newsletter from '../components/Newsletter';
 import Footer from '../components/Footer';
 
 function HomePage() {
@@ -24,7 +23,6 @@ function HomePage() {
       <CraftStory />
       <WhyChooseUs />
       <Reviews />
-      <Newsletter />
       <Footer />
     </>
   );

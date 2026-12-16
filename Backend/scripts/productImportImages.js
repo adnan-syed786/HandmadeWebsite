@@ -34,32 +34,7 @@ function imagesFromDirectory(directory) {
     .map((fileName) => `/Images/Products/${directory}/${fileName}`);
 }
 
-function prepareProductsForImport(productsData) {
-  const imageDirectories = listProductImageDirectories();
-
-  return productsData.map((product) => {
-    const { _id, ...productWithoutId } = product;
-    const existingImages = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
-    const imageDirectory = findProductImageDirectory(product.name, imageDirectories);
-    const directoryImages = imageDirectory ? imagesFromDirectory(imageDirectory) : [];
-    const images = existingImages.length
-      ? existingImages
-      : directoryImages.length
-        ? directoryImages
-        : product.imageUrl
-          ? [product.imageUrl]
-          : [];
-
-    return {
-      ...productWithoutId,
-      imageUrl: images[0] || product.imageUrl || "",
-      images,
-    };
-  });
-}
-
 module.exports = {
-  prepareProductsForImport,
   listProductImageDirectories,
   findProductImageDirectory,
   imagesFromDirectory,
